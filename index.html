@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Сюрприз для тебя</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: radial-gradient(circle at top, #2c1018 0%, #14070b 65%, #090305 100%);
+      font-family: 'Georgia', serif;
+      color: #f8f1e7;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .garland {
+      position: fixed;
+      top: 0;
+      width: 46px;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-around;
+      z-index: 4;
+      pointer-events: none;
+      padding: 15px 0;
+    }
+    .garland.left { left: 10px; }
+    .garland.right { right: 10px; }
+
+    .garland::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .bulb {
+      width: 14px;
+      height: 20px;
+      border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+      position: relative;
+      animation: twinkle 1.8s infinite alternate ease-in-out;
+      box-shadow: 0 0 12px currentColor;
+    }
+    .bulb::before {
+      content: '';
+      position: absolute;
+      top: -5px;
+      left: 4px;
+      width: 6px;
+      height: 6px;
+      background: #2b2b2b;
+      border-radius: 2px;
+    }
+    .bulb.gold { color: #ffd97d; background: #ffd97d; }
+    .bulb.warm { color: #ffb347; background: #ffb347; animation-delay: 0.5s; }
+    .bulb.red { color: #ff6b6b; background: #ff6b6b; animation-delay: 1s; }
+    .bulb.white { color: #fff8e7; background: #fff8e7; animation-delay: 1.4s; }
+
+    @keyframes twinkle {
+      0% { opacity: 0.45; transform: scale(0.92); filter: brightness(0.8); }
+      100% { opacity: 1; transform: scale(1.08); filter: brightness(1.3); }
+    }
+
+    .screen {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 1100px;
+      padding: 40px 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .hidden {
+      display: none !important;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .hint {
+      margin-bottom: 35px;
+      font-size: 1.1rem;
+      letter-spacing: 1px;
+      color: #f3d9ca;
+      opacity: 0.9;
+      text-align: center;
+      animation: pulseText 2.2s infinite ease-in-out;
+    }
+    @keyframes pulseText {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+
+    .gift-container {
+      position: relative;
+      width: 240px;
+      height: 210px;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+    }
+
+    .gift-box {
+      position: relative;
+      width: 220px;
+      height: 155px;
+      background: linear-gradient(145deg, #7d1935, #560d22);
+      border-radius: 0 0 12px 12px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65), inset 0 0 20px rgba(255, 255, 255, 0.08);
+      transform-origin: bottom center;
+      animation: wobble 2.8s infinite ease-in-out;
+    }
+
+    .gift-box::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 34px;
+      height: 100%;
+      background: linear-gradient(to right, #d4a657, #f5d88f, #c89643);
+    }
+
+    .gift-lid {
+      position: absolute;
+      top: -36px;
+      left: -10px;
+      width: 240px;
+      height: 44px;
+      background: linear-gradient(145deg, #8e1e3e, #610f26);
+      border-radius: 8px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.9s ease;
+      z-index: 3;
+    }
+    .gift-lid::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 34px;
+      height: 100%;
+      background: linear-gradient(to right, #d4a657, #f5d88f, #c89643);
+    }
+
+    .bow {
+      position: absolute;
+      top: -28px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90px;
+      height: 36px;
+    }
+    .bow::before, .bow::after {
+      content: '';
+      position: absolute;
+      width: 46px;
+      height: 32px;
+      border: 7px solid #e7c272;
+      border-radius: 50% 50% 0 50%;
+      transform: rotate(-28deg);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+    .bow::after {
+      right: 0;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(28deg);
+    }
+
+    @keyframes wobble {
+      0%, 100% { transform: rotate(0deg) translateY(0); }
+      15% { transform: rotate(-2.5deg) translateY(-2px); }
+      30% { transform: rotate(2.5deg) translateY(0); }
+      45% { transform: rotate(-1.5deg) translateY(-1px); }
+      60% { transform: rotate(1.5deg) translateY(0); }
+      75% { transform: rotate(0deg); }
+    }
+
+    .gift-container.opened .gift-box {
+      animation: none;
+    }
+    .gift-container.opened .gift-lid {
+      transform: translateY(-140px) rotate(-18deg);
+      opacity: 0;
+    }
+
+    .letter-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 4, 6, 0.72);
+      backdrop-filter: blur(5px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 20;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.7s ease;
+    }
+    .letter-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .letter-card {
+      background: #fdf6ec;
+      color: #3a1f24;
+      width: 100%;
+      max-width: 540px;
+      max-height: 82vh;
+      overflow-y: auto;
+      padding: 36px 32px;
+      border-radius: 14px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+      border: 2px solid #e0c39a;
+      transform: translateY(120px) scale(0.75);
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      text-align: center;
+    }
+    .letter-overlay.show .letter-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .letter-card h2 {
+      color: #7d1935;
+      margin-bottom: 18px;
+      font-size: 1.7rem;
+    }
+    .letter-text {
+      font-size: 1.08rem;
+      line-height: 1.75;
+      white-space: pre-line;
+      text-align: left;
+      margin-bottom: 28px;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #8e1e3e, #5e1026);
+      color: #fff8ef;
+      border: 1px solid #e7c272;
+      padding: 13px 32px;
+      border-radius: 30px;
+      font-size: 1.05rem;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(94, 16, 38, 0.45);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 12px 26px rgba(94, 16, 38, 0.65);
+    }
+
+    .final-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1fr;
+      gap: 32px;
+      align-items: center;
+      width: 100%;
+    }
+
+    .photo-frame {
+      background: #fdf6ec;
+      padding: 12px 12px 34px;
+      border-radius: 6px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      transition: transform 0.4s ease;
+    }
+    .photo-frame.left-photo { transform: rotate(-3deg); }
+    .photo-frame.right-photo { transform: rotate(3deg); }
+    .photo-frame:hover { transform: rotate(0deg) scale(1.04); }
+
+    .photo-frame img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      border-radius: 3px;
+      display: block;
+      background: #2c1018;
+    }
+
+    .center-message {
+      text-align: center;
+      background: rgba(255, 248, 238, 0.08);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(231, 194, 114, 0.35);
+      padding: 36px 28px;
+      border-radius: 16px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+    }
+    .center-message h1 {
+      color: #f5d88f;
+      font-size: 1.9rem;
+      margin-bottom: 18px;
+    }
+    .center-message p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: #fdf1e6;
+      white-space: pre-line;
+    }
+
+    .music-toggle {
+      position: fixed;
+      bottom: 20px;
+      right: 24px;
+      z-index: 30;
+      background: rgba(125, 25, 53, 0.85);
+      color: #f5d88f;
+      border: 1px solid rgba(245, 216, 143, 0.6);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.15rem;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+    }
+
+    @media (max-width: 850px) {
+      .screen { padding: 30px 42px; }
+      .final-layout {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+      .photo-frame {
+        max-width: 280px;
+        margin: 0 auto;
+      }
+      .photo-frame.left-photo { transform: rotate(-2deg); }
+      .photo-frame.right-photo { transform: rotate(2deg); }
+      .garland.left { left: 2px; width: 26px; }
+      .garland.right { right: 2px; width: 26px; }
+      .bulb { width: 10px; height: 15px; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="snow-canvas"></canvas>
+
+  <div class="garland left" id="garland-left"></div>
+  <div class="garland right" id="garland-right"></div>
+
+  <audio id="bg-music" loop>
+    <source src="song.mp3" type="audio/mpeg">
+  </audio>
+  <button class="music-toggle" id="music-toggle" title="Включить / выключить музыку">♪</button>
+
+  <div class="screen" id="screen-gift">
+    <p class="hint">Нажми</p>
+    <div class="gift-container" id="gift-box">
+      <div class="gift-box">
+        <div class="gift-lid">
+          <div class="bow"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="letter-overlay" id="letter-overlay">
+    <div class="letter-card">
+      <h2>Письмо для тебя</h2>
+      <div class="letter-text">
+любимый, в канун нового года, я хочу зарекнуться о том, что хочу видеть вас и в этом новом году, и во всех последующих. вы -- мое новогодне чудо и мой заветный подарок под елкой. люблю вас. вы мой очаг, мое тепло, моя забота и ласка.
+      </div>
+      <button class="btn" id="read-btn">Я прочитал</button>
+    </div>
+  </div>
+
+  <div class="screen hidden" id="screen-final">
+    <div class="final-layout">
+      <div class="photo-frame left-photo">
+        <img src="photo1.jpg" alt="Фото 1">
+      </div>
+
+      <div class="center-message">
+        <h1>текст</h1>
+        <p>
+я верила в чудеса, только будучи маленькой, а оказалось, чудеса, это не только магия, сказки и попытки взрослых сохранить веру в деда мороза) а чудеса, кроются в людях, обстоятельствах, вере. вы самое настоящее чудо произошедшее со мной.
+        </p>
+      </div>
+
+      <div class="photo-frame right-photo">
+        <img src="photo2.jpg" alt="Фото 2">
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const colors = ['gold', 'warm', 'red', 'white'];
+    ['garland-left', 'garland-right'].forEach((id, sideIndex) => {
+      const container = document.getElementById(id);
+      for (let i = 0; i < 12; i++) {
+        const bulb = document.createElement('div');
+        bulb.className = `bulb ${colors[(i + sideIndex) % colors.length]}`;
+        bulb.style.animationDelay = `${(i * 0.25) % 1.8}s`;
+        container.appendChild(bulb);
+      }
+    });
+
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+    const snowflakes = [];
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    for (let i = 0; i < 120; i++) {
+      snowflakes.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 2.2 + 0.8,
+        speed: Math.random() * 0.9 + 0.4,
+        drift: Math.random() * 0.6 - 0.3,
+        opacity: Math.random() * 0.65 + 0.3
+      });
+    }
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, width, height);
+      snowflakes.forEach(flake => {
+        ctx.beginPath();
+        ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${flake.opacity})`;
+        ctx.fill();
+
+        flake.y += flake.speed;
+        flake.x += flake.drift;
+
+        if (flake.y > height) {
+          flake.y = -5;
+          flake.x = Math.random() * width;
+        }
+        if (flake.x > width) flake.x = 0;
+        if (flake.x < 0) flake.x = width;
+      });
+      requestAnimationFrame(drawSnow);
+    }
+    drawSnow();
+
+    const giftBox = document.getElementById('gift-box');
+    const letterOverlay = document.getElementById('letter-overlay');
+    const readBtn = document.getElementById('read-btn');
+    const screenGift = document.getElementById('screen-gift');
+    const screenFinal = document.getElementById('screen-final');
+    const music = document.getElementById('bg-music');
+    const musicToggle = document.getElementById('music-toggle');
+
+    giftBox.addEventListener('click', () => {
+      giftBox.classList.add('opened');
+      music.play().catch(() => {});
+      musicToggle.style.display = 'flex';
+      setTimeout(() => {
+        letterOverlay.classList.add('show');
+      }, 450);
+    });
+
+    musicToggle.addEventListener('click', () => {
+      if (music.paused) {
+        music.play();
+        musicToggle.textContent = '♪';
+      } else {
+        music.pause();
+        musicToggle.textContent = '✕';
+      }
+    });
+
+    readBtn.addEventListener('click', () => {
+      letterOverlay.classList.remove('show');
+      screenGift.style.opacity = '0';
+
+      setTimeout(() => {
+        screenGift.classList.add('hidden');
+        screenFinal.classList.remove('hidden');
+        screenFinal.style.opacity = '0';
+        requestAnimationFrame(() => {
+          screenFinal.style.opacity = '1';
+        });
+      }, 650);
+    });
+  </script>
+</body>
+</html>
